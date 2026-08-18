@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en" data-theme="auto">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark light">
+  <title>YouTube → Tandoor</title>
+  <link rel="stylesheet" href="/static/app.css?v={{ version }}">
+</head>
+<body
+  data-tandoor-base="{{ tandoor_base }}"
+  data-version="{{ version }}"
+  data-playlist-enabled="{{ 'true' if playlist_enabled else 'false' }}"
+>
+  <a class="skip-link" href="#import-panel">Skip to importer</a>
+  <div class="ambient" aria-hidden="true"></div>
+
+  <main class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icons" aria-hidden="true">
+          <span class="logo youtube"><img src="/static/youtube.svg" alt=""></span>
+          <span class="connector">→</span>
+          <span class="logo"><img src="/static/tandoor.png" alt=""></span>
+        </div>
+        <div>
+          <h1>YouTube to Tandoor</h1>
+          <p>Recipe extraction for videos in any language</p>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <span class="identity" title="Authenticated user">
+          <span aria-hidden="true">●</span>
+          <span id="me-user">Loading…</span>
+        </span>
+        {% if tandoor_base %}
+          <a class="button secondary compact" href="{{ tandoor_base }}" target="_blank" rel="noopener noreferrer">
+            Open Tandoor
+          </a>
+        {% endif %}
+        <button class="button icon compact" id="theme-button" type="button" aria-label="Change color theme">
+          <span aria-hidden="true">◐</span><span class="theme-label">Theme</span>
+        </button>
+      </div>
+    </header>
+
+    <section class="hero" aria-labelledby="hero-title">
+      <div>
+        <span class="eyebrow">Captions · Whisper · structured AI · review</span>
+        <h2 id="hero-title">Turn a cooking video into a recipe you can trust.</h2>
+        <p>Paste a YouTube video. We transcribe its original language, translate and structure the recipe, then let you review every ingredient and step before anything reaches Tandoor.</p>
+      </div>
+      <div class="language-orb" aria-label="Multilingual sources supported">
+        <strong>Any</strong>
+        <span>source language</span>
+      </div>
+    </section>
+
+    <section class="stats" aria-label="Import statistics">
+      <article class="stat"><span>Total requests</span><strong id="stat-total">—</strong></article>
+      <article class="stat"><span>Today</span><strong id="stat-today">—</strong></article>
+      <article class="stat"><span>Users this week</span><strong id="stat-users">—</strong></article>
+      <article class="stat"><span>7-day success</span><strong id="stat-success">—</strong></article>
+    </section>
+
+    <div class="workspace-grid">
+      <section class="card import-card" id="import-panel" aria-labelledby="import-title">
+        <div class="section-heading">
+          <div>
+            <span class="step-label">Step 1</span>
+            <h2 id="import-title">Choose a video</h2>
+          </div>
+          <span class="secure-note"><span aria-hidden="true">◆</span> Private importer</span>
+        </div>
+
+        <form id="import-form" novalidate>
+          <label for="video-url">YouTube video URL</label>
+          <div class="url-row">
+            <input
+              id="video-url"
+              name="url"
+              type="url"
+              inputmode="url"
+              autocomplete="url"
+              spellcheck="false"
+              maxlength="2048"
+              placeholder="https://www.youtube.com/watch?v=…"
+              required
+            >
+            <button class="button primary" id="import-button" type="submit">Extract recipe</button>
+          </div>
+          <p class="field-help" id="url-help">Works with regular videos, Shorts, Live recordings, mobile links, and youtu.be links.</p>
+        </form>
+
+        <article class="video-preview" id="video-preview" hidden>
+          <img id="preview-image" alt="Video thumbnail">
+          <div>
+            <h3 id="preview-title"></h3>
+            <p id="preview-meta"></p>
+          </div>
+        </article>
+
+        <section class="progress-panel" id="progress-panel" aria-live="polite" hidden>
+          <div class="progress-heading">
+            <div>
+              <span class="step-label" id="progress-step">Working</span>
+              <h3 id="progress-phase">Starting import</h3>
+            </div>
+            <strong id="progress-value">0%</strong>
+          </div>
+          <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress-track">
+            <span id="progress-bar"></span>
+          </div>
+          <p>Your import continues on the server if you leave this page. Return here to resume its status.</p>
+        </section>
+
+        <section class="review-panel" id="review-panel" aria-labelledby="review-title" hidden>
+          <div class="section-heading review-heading">
+            <div>
+              <span class="step-label">Step 2</span>
+              <h2 id="review-title">Review the extracted recipe</h2>
+            </div>
+            <span class="source-chip" id="review-source"></span>
+          </div>
+          <p class="review-intro">The categories are AI-assisted. Correct anything that does not match the video; blank ingredient or step lists cannot be saved.</p>
+
+          <form id="review-form">
+            <div class="field-grid two">
+              <div>
+                <label for="recipe-title-original">Original title</label>
+                <input id="recipe-title-original" maxlength="160" required>
+              </div>
+              <div>
+                <label for="recipe-title-en">Translated title</label>
+                <input id="recipe-title-en" maxlength="160">
+              </div>
+            </div>
+
+            <div>
+              <label for="recipe-description">Description</label>
+              <textarea id="recipe-description" rows="3" maxlength="2000"></textarea>
+            </div>
+
+            <div class="field-grid split">
+              <div>
+                <div class="label-row">
+                  <label for="recipe-ingredients">Ingredients</label>
+                  <span>One per line</span>
+                </div>
+                <textarea id="recipe-ingredients" rows="10" maxlength="24000" required></textarea>
+              </div>
+              <div>
+                <div class="label-row">
+                  <label for="recipe-steps">Method</label>
+                  <span>One step per line</span>
+                </div>
+                <textarea id="recipe-steps" rows="10" maxlength="60000" required></textarea>
+              </div>
+            </div>
+
+            <div class="field-grid two">
+              <div>
+                <label for="recipe-servings">Servings or yield</label>
+                <input id="recipe-servings" maxlength="80" placeholder="e.g. 4 servings">
+              </div>
+              <div>
+                <label for="recipe-tags">Tags</label>
+                <input id="recipe-tags" maxlength="800" placeholder="Dinner, Italian, Vegetarian">
+              </div>
+            </div>
+
+            <div class="review-warnings" id="review-warnings" hidden>
+              <strong>Check these details</strong>
+              <ul id="review-warning-list"></ul>
+            </div>
+
+            <div class="review-actions">
+              <button class="button secondary" id="cancel-button" type="button">Discard draft</button>
+              <button class="button primary" id="save-button" type="submit">Save reviewed recipe to Tandoor</button>
+            </div>
+          </form>
+        </section>
+
+        <div class="notice" id="notice" role="status" aria-live="polite" hidden>
+          <strong id="notice-title"></strong>
+          <div id="notice-body"></div>
+          <div id="notice-action"></div>
+        </div>
+      </section>
+
+      <aside class="card activity-card" aria-labelledby="activity-title">
+        <div class="section-heading">
+          <div>
+            <span class="step-label">Activity</span>
+            <h2 id="activity-title">Recent imports</h2>
+          </div>
+          <button class="button icon compact" id="refresh-button" type="button" aria-label="Refresh activity">↻</button>
+        </div>
+        <p class="activity-intro">The latest requests across authenticated users.</p>
+        <div class="activity-list" id="activity-list" aria-live="polite"></div>
+        <p class="empty-state" id="activity-empty" hidden>No imports yet. Your first recipe will appear here.</p>
+
+        {% if playlist_enabled %}
+        <details class="playlist-panel">
+          <summary>Import a playlist</summary>
+          <p>Batch mode imports up to the configured limit. Each recipe is validated, but batch imports skip the review screen.</p>
+          <form id="playlist-form">
+            <label for="playlist-url">YouTube playlist URL</label>
+            <input id="playlist-url" name="url" type="url" inputmode="url" maxlength="2048" required>
+            <button class="button secondary" id="playlist-button" type="submit">Import playlist</button>
+          </form>
+        </details>
+        {% endif %}
+      </aside>
+    </div>
+
+    <footer>
+      <span>Version {{ version }}</span>
+      <span>Protected by your reverse proxy · API errors are safely redacted</span>
+    </footer>
+  </main>
+
+  <script src="/static/app.js?v={{ version }}" defer></script>
+</body>
+</html>
