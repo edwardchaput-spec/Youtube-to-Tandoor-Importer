@@ -2,6 +2,13 @@
 
 A private FastAPI service that turns YouTube cooking videos into reviewed Tandoor recipes.
 
+## Licence
+
+Copyright © 2026 Edward Chaput de Saintonge. This project is available under
+the [Edward Chaput de Saintonge Non-Commercial Use Licence](LICENSE): it may be
+used, downloaded, modified, and shared for non-commercial purposes. Commercial
+use requires prior written permission.
+
 ## Import flow
 
 1. A strict parser accepts standard YouTube videos, Shorts, Live recordings, mobile links, and `youtu.be` links.
